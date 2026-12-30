@@ -1,0 +1,8 @@
+highspy>=1.8
+ortools>=9.11
+numpy>=1.26
+scipy>=1.13
+openpyxl>=3.1
+matplotlib>=3.9
+simpy>=4.1
+pytest>=8.0

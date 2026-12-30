@@ -1,0 +1,230 @@
+{
+  "drilldown": {
+    "overall_obs_min": 163.04605858135866,
+    "overall_norm_min": 147.1718293791383,
+    "overall_excess_min": 15.874229202220352,
+    "General_excess_min": 35.5563782096323,
+    "Gyn & Obstetrics_excess_min": 6.568328965336761,
+    "Otolaryngology_excess_min": 6.265943509998991,
+    "Trauma_excess_min": 15.163847368420647
+  },
+  "detected": [
+    {
+      "specialty": "General",
+      "stage": "Incision-to-closure",
+      "norm_mean_min": 121.05703930570893,
+      "obs_mean_min": 145.14586873392463,
+      "excess_min": 24.088829428215703,
+      "rel_gap_pct": 19.8987432423351,
+      "n_obs": 838,
+      "top_ops": [
+        [
+          "5-063.0",
+          209.0494128335845,
+          148.92804739231576
+        ],
+        [
+          "5-541.0",
+          207.08998524243816,
+          166.81160233939505
+        ],
+        [
+          "5-426.21",
+          504.78542323387256,
+          395.776654241397
+        ]
+      ]
+    },
+    {
+      "specialty": "Trauma",
+      "stage": "AN induction",
+      "norm_mean_min": 18.66244479620648,
+      "obs_mean_min": 34.04211125571046,
+      "excess_min": 15.37966645950398,
+      "rel_gap_pct": 82.4097090571446,
+      "n_obs": 466,
+      "top_ops": [
+        [
+          "5-820.00",
+          43.12422721465872,
+          21.261656689693666
+        ],
+        [
+          "5-820.41",
+          51.246105322339425,
+          25.826031613511056
+        ],
+        [
+          "5-824.21",
+          56.95792851755838,
+          28.42711847561083
+        ]
+      ]
+    },
+    {
+      "specialty": "General",
+      "stage": "OR cleaning",
+      "norm_mean_min": 13.481174722357046,
+      "obs_mean_min": 24.554253366430697,
+      "excess_min": 11.07307864407365,
+      "rel_gap_pct": 82.13734242098478,
+      "n_obs": 838,
+      "top_ops": [
+        [
+          "5-511.11",
+          23.45683397504238,
+          13.481174722357045
+        ],
+        [
+          "5-399.5",
+          33.23492082749947,
+          13.481174722357045
+        ],
+        [
+          "5-536.47",
+          29.181809411476188,
+          13.481174722357045
+        ]
+      ]
+    },
+    {
+      "specialty": "Otolaryngology",
+      "stage": "Surgical Lead-in",
+      "norm_mean_min": 16.00127981703392,
+      "obs_mean_min": 25.451731397427363,
+      "excess_min": 9.450451580393441,
+      "rel_gap_pct": 59.06059820498298,
+      "n_obs": 1256,
+      "top_ops": [
+        [
+          "5-214.6",
+          27.197596069692676,
+          17.236194304003245
+        ],
+        [
+          "5-209.24",
+          55.678723871448724,
+          31.721486813323764
+        ],
+        [
+          "5-262.04",
+          45.584428049699305,
+          26.99636446143507
+        ]
+      ]
+    },
+    {
+      "specialty": "Gyn & Obstetrics",
+      "stage": "AN emergence",
+      "norm_mean_min": 7.6366031413354865,
+      "obs_mean_min": 12.520731116962592,
+      "excess_min": 4.884127975627106,
+      "rel_gap_pct": 63.9568128031984,
+      "n_obs": 440,
+      "top_ops": [
+        [
+          "5-683.03",
+          29.173773597728882,
+          10.149727952084975
+        ],
+        [
+          "1-672",
+          10.968643076853219,
+          6.1198065498111305
+        ],
+        [
+          "5-870.a1",
+          12.46319859687685,
+          7.024346459275146
+        ]
+      ]
+    }
+  ],
+  "baseline_sim": {
+    "n_replications": 500,
+    "mean_cost": 12094.428833773974,
+    "std_cost": 2551.38269785582,
+    "p50_cost": 11998.92494505578,
+    "p90_cost": 15310.630200082938,
+    "p95_cost": 16309.079980722227,
+    "mean_overtime": 1777.6592820225226,
+    "p90_overtime": 2488.8325091216893,
+    "mean_idle": 1618.8093185682185,
+    "mean_cancelled_min": 857.1069448563647,
+    "mean_cancelled_cases": 6.002,
+    "mean_utilisation": 0.8792387926945141,
+    "mean_emergencies": 5.02
+  },
+  "ranked_actions": [
+    {
+      "rank": 1,
+      "specialty": "Otolaryngology",
+      "stage": "Surgical Lead-in",
+      "action_label": "Standardised instrument trays (ENT lead-in)",
+      "excess_min_per_case": 9.450451580393441,
+      "rel_gap_pct": 59.06059820498298,
+      "overtime_saved_min": 79.06684586075471,
+      "cancelled_saved_min": 164.21826980867604,
+      "idle_delta_min": 90.78442426094875,
+      "cost_benefit": 1131.7257321733705,
+      "p_success": 0.6,
+      "kefir_score": 679.0354393040222
+    },
+    {
+      "rank": 2,
+      "specialty": "General",
+      "stage": "OR cleaning",
+      "action_label": "Parallel OR turnover team (General cleaning)",
+      "excess_min_per_case": 11.07307864407365,
+      "rel_gap_pct": 82.13734242098478,
+      "overtime_saved_min": 30.679901842880327,
+      "cancelled_saved_min": 88.73560918175156,
+      "idle_delta_min": 6.540223304870551,
+      "cost_benefit": 617.9131373142791,
+      "p_success": 0.75,
+      "kefir_score": 463.4348529857093
+    },
+    {
+      "rank": 3,
+      "specialty": "General",
+      "stage": "Incision-to-closure",
+      "action_label": "Surgical workflow coaching (General incision-to-closure)",
+      "excess_min_per_case": 24.088829428215703,
+      "rel_gap_pct": 19.8987432423351,
+      "overtime_saved_min": 408.1298965927515,
+      "cancelled_saved_min": 98.88952592989529,
+      "idle_delta_min": 170.71639945843344,
+      "cost_benefit": 1647.0104458991918,
+      "p_success": 0.25,
+      "kefir_score": 411.75261147479796
+    },
+    {
+      "rank": 4,
+      "specialty": "Gyn & Obstetrics",
+      "stage": "AN emergence",
+      "action_label": "Standardised emergence protocol (Gyn & Obs)",
+      "excess_min_per_case": 4.884127975627106,
+      "rel_gap_pct": 63.9568128031984,
+      "overtime_saved_min": 27.587664133587396,
+      "cancelled_saved_min": 39.23605417488238,
+      "idle_delta_min": 59.37907554269668,
+      "cost_benefit": 258.8002419073582,
+      "p_success": 0.5,
+      "kefir_score": 129.4001209536791
+    },
+    {
+      "rank": 5,
+      "specialty": "Trauma",
+      "stage": "AN induction",
+      "action_label": "Dedicated anaesthesia induction bay (Trauma)",
+      "excess_min_per_case": 15.37966645950398,
+      "rel_gap_pct": 82.4097090571446,
+      "overtime_saved_min": 22.23587928145639,
+      "cancelled_saved_min": 10.208249631189233,
+      "idle_delta_min": 68.69698990926099,
+      "cost_benefit": 59.26014572224267,
+      "p_success": 0.65,
+      "kefir_score": 38.51909471945773
+    }
+  ]
+}

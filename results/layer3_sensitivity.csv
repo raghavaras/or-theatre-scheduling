@@ -1,0 +1,76 @@
+p_scenario,weight_regime,rank,action_label,benefit,p_success,kefir_score
+baseline p_success,baseline (3/6/1),1,Standardised instrument trays (ENT lead-in),1131.7257321733716,0.6,679.0354393040229
+baseline p_success,baseline (3/6/1),2,Parallel OR turnover team (General cleaning),617.9131373142798,0.75,463.4348529857098
+baseline p_success,baseline (3/6/1),3,Surgical workflow coaching (General incision-to-closure),1647.0104458991927,0.25,411.7526114747982
+baseline p_success,baseline (3/6/1),4,Standardised emergence protocol (Gyn & Obs),258.8002419073598,0.5,129.4001209536799
+baseline p_success,baseline (3/6/1),5,Dedicated anaesthesia induction bay (Trauma),59.26014572224358,0.65,38.51909471945833
+baseline p_success,cancel-heavy (3/12/1),1,Standardised instrument trays (ENT lead-in),2117.035351025428,0.6,1270.2212106152567
+baseline p_success,cancel-heavy (3/12/1),2,Parallel OR turnover team (General cleaning),1150.326792404789,0.75,862.7450943035918
+baseline p_success,cancel-heavy (3/12/1),3,Surgical workflow coaching (General incision-to-closure),2240.3476014785647,0.25,560.0869003696412
+baseline p_success,cancel-heavy (3/12/1),4,Standardised emergence protocol (Gyn & Obs),494.2165669566541,0.5,247.10828347832705
+baseline p_success,cancel-heavy (3/12/1),5,Dedicated anaesthesia induction bay (Trauma),120.50964350937898,0.65,78.33126828109634
+baseline p_success,overtime-averse (6/6/1),1,Standardised instrument trays (ENT lead-in),1368.9262697556358,0.6,821.3557618533814
+baseline p_success,overtime-averse (6/6/1),2,Surgical workflow coaching (General incision-to-closure),2871.400135677447,0.25,717.8500339193617
+baseline p_success,overtime-averse (6/6/1),3,Parallel OR turnover team (General cleaning),709.9528428429207,0.75,532.4646321321906
+baseline p_success,overtime-averse (6/6/1),4,Standardised emergence protocol (Gyn & Obs),341.563234308122,0.5,170.781617154061
+baseline p_success,overtime-averse (6/6/1),5,Dedicated anaesthesia induction bay (Trauma),125.96778356661275,0.65,81.87905931829829
+baseline p_success,utilisation-focused (2/4/2),1,Standardised instrument trays (ENT lead-in),633.4379224343161,0.6,380.06275346058965
+baseline p_success,utilisation-focused (2/4/2),2,Parallel OR turnover team (General cleaning),403.2217938030258,0.75,302.41634535226933
+baseline p_success,utilisation-focused (2/4/2),3,Surgical workflow coaching (General incision-to-closure),870.3850979882172,0.25,217.5962744970543
+baseline p_success,utilisation-focused (2/4/2),4,Standardised emergence protocol (Gyn & Obs),93.36139388131096,0.5,46.68069694065548
+baseline p_success,utilisation-focused (2/4/2),5,Dedicated anaesthesia induction bay (Trauma),-52.08922273085227,0.65,-33.857994775053974
+baseline p_success,equal-minutes (1/1/1),1,Standardised instrument trays (ENT lead-in),152.500691408482,0.6,91.5004148450892
+baseline p_success,equal-minutes (1/1/1),2,Parallel OR turnover team (General cleaning),112.87528771976133,0.75,84.656465789821
+baseline p_success,equal-minutes (1/1/1),3,Surgical workflow coaching (General incision-to-closure),336.30302306421333,0.25,84.07575576605333
+baseline p_success,equal-minutes (1/1/1),4,Standardised emergence protocol (Gyn & Obs),7.4446427657730965,0.5,3.7223213828865482
+baseline p_success,equal-minutes (1/1/1),5,Dedicated anaesthesia induction bay (Trauma),-36.25286099661537,0.65,-23.56435964779999
+uniform p=0.50,baseline (3/6/1),1,Surgical workflow coaching (General incision-to-closure),1647.0104458991927,0.5,823.5052229495964
+uniform p=0.50,baseline (3/6/1),2,Standardised instrument trays (ENT lead-in),1131.7257321733716,0.5,565.8628660866858
+uniform p=0.50,baseline (3/6/1),3,Parallel OR turnover team (General cleaning),617.9131373142798,0.5,308.9565686571399
+uniform p=0.50,baseline (3/6/1),4,Standardised emergence protocol (Gyn & Obs),258.8002419073598,0.5,129.4001209536799
+uniform p=0.50,baseline (3/6/1),5,Dedicated anaesthesia induction bay (Trauma),59.26014572224358,0.5,29.63007286112179
+uniform p=0.50,cancel-heavy (3/12/1),1,Surgical workflow coaching (General incision-to-closure),2240.3476014785647,0.5,1120.1738007392823
+uniform p=0.50,cancel-heavy (3/12/1),2,Standardised instrument trays (ENT lead-in),2117.035351025428,0.5,1058.517675512714
+uniform p=0.50,cancel-heavy (3/12/1),3,Parallel OR turnover team (General cleaning),1150.326792404789,0.5,575.1633962023946
+uniform p=0.50,cancel-heavy (3/12/1),4,Standardised emergence protocol (Gyn & Obs),494.2165669566541,0.5,247.10828347832705
+uniform p=0.50,cancel-heavy (3/12/1),5,Dedicated anaesthesia induction bay (Trauma),120.50964350937898,0.5,60.25482175468949
+uniform p=0.50,overtime-averse (6/6/1),1,Surgical workflow coaching (General incision-to-closure),2871.400135677447,0.5,1435.7000678387235
+uniform p=0.50,overtime-averse (6/6/1),2,Standardised instrument trays (ENT lead-in),1368.9262697556358,0.5,684.4631348778179
+uniform p=0.50,overtime-averse (6/6/1),3,Parallel OR turnover team (General cleaning),709.9528428429207,0.5,354.9764214214604
+uniform p=0.50,overtime-averse (6/6/1),4,Standardised emergence protocol (Gyn & Obs),341.563234308122,0.5,170.781617154061
+uniform p=0.50,overtime-averse (6/6/1),5,Dedicated anaesthesia induction bay (Trauma),125.96778356661275,0.5,62.983891783306376
+uniform p=0.50,utilisation-focused (2/4/2),1,Surgical workflow coaching (General incision-to-closure),870.3850979882172,0.5,435.1925489941086
+uniform p=0.50,utilisation-focused (2/4/2),2,Standardised instrument trays (ENT lead-in),633.4379224343161,0.5,316.71896121715804
+uniform p=0.50,utilisation-focused (2/4/2),3,Parallel OR turnover team (General cleaning),403.2217938030258,0.5,201.6108969015129
+uniform p=0.50,utilisation-focused (2/4/2),4,Standardised emergence protocol (Gyn & Obs),93.36139388131096,0.5,46.68069694065548
+uniform p=0.50,utilisation-focused (2/4/2),5,Dedicated anaesthesia induction bay (Trauma),-52.08922273085227,0.5,-26.044611365426135
+uniform p=0.50,equal-minutes (1/1/1),1,Surgical workflow coaching (General incision-to-closure),336.30302306421333,0.5,168.15151153210667
+uniform p=0.50,equal-minutes (1/1/1),2,Standardised instrument trays (ENT lead-in),152.500691408482,0.5,76.250345704241
+uniform p=0.50,equal-minutes (1/1/1),3,Parallel OR turnover team (General cleaning),112.87528771976133,0.5,56.437643859880666
+uniform p=0.50,equal-minutes (1/1/1),4,Standardised emergence protocol (Gyn & Obs),7.4446427657730965,0.5,3.7223213828865482
+uniform p=0.50,equal-minutes (1/1/1),5,Dedicated anaesthesia induction bay (Trauma),-36.25286099661537,0.5,-18.126430498307684
+clinical-conservative,baseline (3/6/1),1,Standardised instrument trays (ENT lead-in),1131.7257321733716,0.65,735.6217259126915
+clinical-conservative,baseline (3/6/1),2,Parallel OR turnover team (General cleaning),617.9131373142798,0.8,494.3305098514238
+clinical-conservative,baseline (3/6/1),3,Surgical workflow coaching (General incision-to-closure),1647.0104458991927,0.15,247.0515668848789
+clinical-conservative,baseline (3/6/1),4,Standardised emergence protocol (Gyn & Obs),258.8002419073598,0.55,142.3401330490479
+clinical-conservative,baseline (3/6/1),5,Dedicated anaesthesia induction bay (Trauma),59.26014572224358,0.7000000000000001,41.48210200557051
+clinical-conservative,cancel-heavy (3/12/1),1,Standardised instrument trays (ENT lead-in),2117.035351025428,0.65,1376.0729781665284
+clinical-conservative,cancel-heavy (3/12/1),2,Parallel OR turnover team (General cleaning),1150.326792404789,0.8,920.2614339238313
+clinical-conservative,cancel-heavy (3/12/1),3,Surgical workflow coaching (General incision-to-closure),2240.3476014785647,0.15,336.05214022178467
+clinical-conservative,cancel-heavy (3/12/1),4,Standardised emergence protocol (Gyn & Obs),494.2165669566541,0.55,271.81911182615977
+clinical-conservative,cancel-heavy (3/12/1),5,Dedicated anaesthesia induction bay (Trauma),120.50964350937898,0.7000000000000001,84.3567504565653
+clinical-conservative,overtime-averse (6/6/1),1,Standardised instrument trays (ENT lead-in),1368.9262697556358,0.65,889.8020753411632
+clinical-conservative,overtime-averse (6/6/1),2,Parallel OR turnover team (General cleaning),709.9528428429207,0.8,567.9622742743367
+clinical-conservative,overtime-averse (6/6/1),3,Surgical workflow coaching (General incision-to-closure),2871.400135677447,0.15,430.71002035161706
+clinical-conservative,overtime-averse (6/6/1),4,Standardised emergence protocol (Gyn & Obs),341.563234308122,0.55,187.8597788694671
+clinical-conservative,overtime-averse (6/6/1),5,Dedicated anaesthesia induction bay (Trauma),125.96778356661275,0.7000000000000001,88.17744849662894
+clinical-conservative,utilisation-focused (2/4/2),1,Standardised instrument trays (ENT lead-in),633.4379224343161,0.65,411.73464958230545
+clinical-conservative,utilisation-focused (2/4/2),2,Parallel OR turnover team (General cleaning),403.2217938030258,0.8,322.57743504242063
+clinical-conservative,utilisation-focused (2/4/2),3,Surgical workflow coaching (General incision-to-closure),870.3850979882172,0.15,130.55776469823257
+clinical-conservative,utilisation-focused (2/4/2),4,Standardised emergence protocol (Gyn & Obs),93.36139388131096,0.55,51.34876663472103
+clinical-conservative,utilisation-focused (2/4/2),5,Dedicated anaesthesia induction bay (Trauma),-52.08922273085227,0.7000000000000001,-36.46245591159659
+clinical-conservative,equal-minutes (1/1/1),1,Standardised instrument trays (ENT lead-in),152.500691408482,0.65,99.1254494155133
+clinical-conservative,equal-minutes (1/1/1),2,Parallel OR turnover team (General cleaning),112.87528771976133,0.8,90.30023017580908
+clinical-conservative,equal-minutes (1/1/1),3,Surgical workflow coaching (General incision-to-closure),336.30302306421333,0.15,50.445453459632
+clinical-conservative,equal-minutes (1/1/1),4,Standardised emergence protocol (Gyn & Obs),7.4446427657730965,0.55,4.094553521175204
+clinical-conservative,equal-minutes (1/1/1),5,Dedicated anaesthesia induction bay (Trauma),-36.25286099661537,0.7000000000000001,-25.37700269763076
