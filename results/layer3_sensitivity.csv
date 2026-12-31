@@ -1,4 +1,4 @@
-p_scenario,weight_regime,rank,action_label,benefit,p_success,kefir_score
+p_scenario,weight_regime,rank,action_label,benefit,p_success,priority_score
 baseline p_success,baseline (3/6/1),1,Standardised instrument trays (ENT lead-in),1131.7257321733716,0.6,679.0354393040229
 baseline p_success,baseline (3/6/1),2,Parallel OR turnover team (General cleaning),617.9131373142798,0.75,463.4348529857098
 baseline p_success,baseline (3/6/1),3,Surgical workflow coaching (General incision-to-closure),1647.0104458991927,0.25,411.7526114747982

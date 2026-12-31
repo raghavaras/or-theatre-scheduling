@@ -168,7 +168,7 @@
       "idle_delta_min": 90.78442426094875,
       "cost_benefit": 1131.7257321733705,
       "p_success": 0.6,
-      "kefir_score": 679.0354393040222
+      "priority_score": 679.0354393040222
     },
     {
       "rank": 2,
@@ -182,7 +182,7 @@
       "idle_delta_min": 6.540223304870551,
       "cost_benefit": 617.9131373142791,
       "p_success": 0.75,
-      "kefir_score": 463.4348529857093
+      "priority_score": 463.4348529857093
     },
     {
       "rank": 3,
@@ -196,7 +196,7 @@
       "idle_delta_min": 170.71639945843344,
       "cost_benefit": 1647.0104458991918,
       "p_success": 0.25,
-      "kefir_score": 411.75261147479796
+      "priority_score": 411.75261147479796
     },
     {
       "rank": 4,
@@ -210,7 +210,7 @@
       "idle_delta_min": 59.37907554269668,
       "cost_benefit": 258.8002419073582,
       "p_success": 0.5,
-      "kefir_score": 129.4001209536791
+      "priority_score": 129.4001209536791
     },
     {
       "rank": 5,
@@ -224,7 +224,7 @@
       "idle_delta_min": 68.69698990926099,
       "cost_benefit": 59.26014572224267,
       "p_success": 0.65,
-      "kefir_score": 38.51909471945773
+      "priority_score": 38.51909471945773
     }
   ]
 }

@@ -1,4 +1,4 @@
-rank,specialty,stage,action_label,excess_min_per_case,rel_gap_pct,overtime_saved_min,cancelled_saved_min,idle_delta_min,cost_benefit,p_success,kefir_score
+rank,specialty,stage,action_label,excess_min_per_case,rel_gap_pct,overtime_saved_min,cancelled_saved_min,idle_delta_min,cost_benefit,p_success,priority_score
 1,Otolaryngology,Surgical Lead-in,Standardised instrument trays (ENT lead-in),9.450451580393441,59.06059820498298,79.06684586075471,164.21826980867604,90.78442426094875,1131.7257321733705,0.6,679.0354393040222
 2,General,OR cleaning,Parallel OR turnover team (General cleaning),11.07307864407365,82.13734242098478,30.679901842880327,88.73560918175156,6.540223304870551,617.9131373142791,0.75,463.4348529857093
 3,General,Incision-to-closure,Surgical workflow coaching (General incision-to-closure),24.088829428215703,19.8987432423351,408.1298965927515,98.88952592989529,170.71639945843344,1647.0104458991918,0.25,411.75261147479796

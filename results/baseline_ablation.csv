@@ -1,0 +1,6 @@
+step,from,to,cost_before,cost_after,gain,share_of_total_gain_pct
+booking: specialty mean -> OPS mean,baseline_specialty_mean,baseline_ops_mean,11683.098257431126,9616.92301276064,2066.175244670485,43.42231248577772
+booking: OPS mean -> OPS q70,baseline_ops_mean,wl_q70,9616.92301276064,11066.22580496044,-1449.3027921998,-30.458248346425393
+booking: specialty mean -> OPS q70 (combined),baseline_specialty_mean,wl_q70,11683.098257431126,11066.22580496044,616.872452470685,12.964064139352322
+assignment: waiting-list first fit -> randomized (1 s),wl_q70,rand_q70_wlorder,11066.22580496044,7621.0651895340825,3445.160615426358,72.40278441657324
+sequencing: waiting-list order -> smallest-variance-first,rand_q70_wlorder,rand_q70_svf,7621.0651895340825,6924.772119579237,696.2930699548451,14.633151444074441

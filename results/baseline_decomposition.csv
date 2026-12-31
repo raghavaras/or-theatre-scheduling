@@ -1,0 +1,5 @@
+factor,shapley_gain,share_pct
+booking (specialty mean -> OPS q70),1998.4454589448542,41.998917288318495
+assignment (waiting-list fit -> randomized),1868.9181133143848,39.276797326845156
+sequencing (list order -> smallest-variance-first),890.9625655926493,18.724285384836357
+total (baseline -> our method),4758.326137851888,100.0

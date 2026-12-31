@@ -1,0 +1,188 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage{amsmath,booktabs,graphicx,xcolor,microtype,caption,placeins}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\captionsetup[table]{position=top}
+\setlength{\parskip}{2pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{6pt}
+\definecolor{accent}{HTML}{1F4E79}
+
+\title{\vspace{-1.2cm}\color{accent}\textbf{Fast certified scheduling of operating theatres under uncertainty:\\ optimisation, simulation and decision-focused analytics}}
+\author{Raghav Aras, Ph.D.\\ \small raghav.aras@gmail.com \;\textperiodcentered\; github.com/raghavaras \;\textperiodcentered\; Coding assisted by Grok.}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.1cm}
+
+\begin{abstract}
+\noindent Operating-theatre planning must assign elective surgeries to rooms and days, decide how long to book each case, and cope with random durations and emergencies. This article presents a reproducible pipeline built only from a public German data set of perioperative process-time distributions (2.0 million surgeries, 212 hospitals). It has three parts. (i) A weekly planning model with an LP certificate, greedy rules, randomized sampling and rollout, an exact MIP solved by HiGHS, and a discrete-event simulation (DES) with emergencies and a cancellation cutoff. (ii) A value-of-information comparison of booking forecasts, judged by simulated cost rather than prediction error. (iii) An \emph{actionable deviation analysis} that ranks a hospital's deviations from external norms by simulated benefit times the probability that an action succeeds. On ten independent weeks, a common-sense baseline (waiting-list order, first fit, specialty-mean booking) costs 11{,}683 weighted minutes per week on average; the proposed method (procedure-level 70\% quantile booking, randomized sampling with a 1\,s budget, smallest-variance-first sequencing) costs 6{,}925, a reduction of 40.3\% (standard deviation 5.4 points across weeks; range 32.8--52.6\%), and cuts cancelled cases from 8.2 to 2.6 per week. The exact MIP, warm-started with the randomized schedule, reaches a plan within about 1.5\% of its bound in 60\,s, so the randomized methods are best seen as a fast alternative for day-before and intra-day re-planning rather than a replacement for exact optimisation of the weekly plan.
+\end{abstract}
+
+\section{Introduction}
+Operating theatres are among the most expensive resources of a hospital, and their performance is driven by decisions made at several time scales: which cases to book in which room on which day, how much time to reserve for each case, in which order to operate, and which process problems to fix. Durations are random and right-skewed, emergencies arrive without notice, and a case that cannot start before a cutoff is cancelled or postponed. These are scheduling problems under uncertainty, close to the sequential decision problems studied with Markov decision processes, but with a combinatorial assignment core.
+
+Public benchmark sets for surgery scheduling exist, for example the case-mix benchmark of Leeftink and Hans~\cite{lh}; here we generate instances directly from the German process-time data. The goal of this work is a small, transparent tool chain that a theatre directorate could inspect and adapt. Its contributions are:
+\begin{itemize}\itemsep1pt
+  \item a weekly theatre planning model with explicit weights for overtime, idle time and cancellations, an LP lower bound that certifies each plan, randomized heuristics that return certified plans in about a second, and an exact MIP reference;
+  \item a discrete-event simulation driven by stage-level fitted distributions, used to compare planned and realised performance with common random numbers;
+  \item a comparison with a common-sense manual baseline on ten weeks, with a decomposition of the gain into booking, assignment and sequencing;
+  \item a value-of-information analysis of booking forecasts, following Kleinberg, Papadimitriou and Raghavan~\cite{kpr};
+  \item an actionable deviation analysis, following the interestingness-of-deviations framework of Piatetsky-Shapiro and Matheus~\cite{pm}, which turns comparisons with external norms into a ranked, costed list of actions;
+  \item a proposal for how the tool chain fits the quarterly, weekly, daily and intra-day rhythms of theatre management.
+\end{itemize}
+
+\section{Data}
+All inputs come from Korzhenevich and Zander~\cite{zenodo} (Zenodo record 7147921, CC-BY-4.0), derived from 2{,}035{,}126 surgeries in 212 German hospitals in 2019. For each level of care, specialty, patient type (inpatient or outpatient) and main procedure code (OPS), the file gives fitted distributions (lognormal, gamma or Weibull) of five process times: anaesthesia induction, surgical lead-in, incision-to-closure, surgical lead-out and anaesthesia emergence, together with yearly case counts. Turnover (OR cleaning) is given by level of care, specialty and patient type. We use the \emph{University Clinics} level: 368 procedure classes and 37{,}111 yearly cases in general surgery, gynaecology and obstetrics, otolaryngology (ENT) and trauma surgery.
+
+Limits of the data: only marginal distributions are given, so stages of a case are sampled independently; turnover data are missing for some combinations (for university-clinic trauma surgery we use the distribution of specialized hospitals, mean 11.7\,min); there are no staff rosters, recovery-room data or emergency logs. Every quantity not in the data is an explicit parameter.
+
+\section{Model}
+\textbf{Instance.} A week has $R=6$ rooms and $D=5$ days, each with a regular session of $H=480$ minutes; planned overtime is capped at 120 minutes per room-day. Rooms have specialty eligibility (for example, two rooms for general surgery or gynaecology, one ENT-only room, one trauma-only room). The elective list is sampled from the yearly case mix until the expected workload reaches 90\% of weekly capacity, giving about 81--97 cases per week. The planned duration $b_i$ of case $i$ is a booking forecast (Section~\ref{sec:voi}); $t_i$ is its mean turnover.
+
+\textbf{Decisions and cost.} Each case is assigned to an eligible room-day or postponed, and the cases of a room-day are sequenced. With $L_{rd}$ the planned load of room-day $(r,d)$ (case durations plus turnovers between consecutive cases), the planned cost is
+\[
+\sum_{r,d}\Big(w_O\,(L_{rd}-H)^+ + w_I\,(H-L_{rd})^+\Big) + w_C\sum_{i\ \text{postponed}} b_i,
+\]
+with $w_O=3$, $w_C=6$ and $w_I=1$ per minute. These weights are modelling choices, not hospital data.
+
+\textbf{MILP.} Let $x_{ird}=1$ if case $i$ is assigned to room-day $(r,d)$, $z_{ird}=1$ if it is the last case of that room-day, and $u_i=1$ if it is postponed:
+\begin{align*}
+\min\;& \sum_{r,d}\big(w_O O_{rd} + w_I I_{rd}\big) + \sum_i w_C b_i u_i\\
+\text{s.t.}\;& \textstyle\sum_{(r,d)\in E_i} x_{ird} + u_i = 1 && \forall i,\\
+& z_{ird}\le x_{ird},\quad \textstyle\sum_i z_{ird}\le 1,\quad \textstyle\sum_k z_{krd}\ge x_{ird} && \forall i,(r,d),\\
+& \textstyle\sum_i (b_i+t_i)\,x_{ird} - \sum_i t_i\,z_{ird} - O_{rd} + I_{rd} = H && \forall (r,d),\\
+& 0\le O_{rd}\le 120,\quad x,z,u\in\{0,1\},
+\end{align*}
+where $E_i$ is the set of eligible room-days of case $i$. The variables $z$ remove the turnover after the last case. Relaxing integrality gives the LP bound.
+
+\textbf{Stochastic view.} Planning is the first stage: the assignment and sequence are fixed before durations are known. Execution is the second stage: realised stage times, turnovers and emergencies determine overtime, idle time and cancellations. A booking quantile acts as a buffer against this uncertainty. We evaluate the second stage by simulation rather than by solving a stochastic program.
+
+\section{Methods}
+\textbf{LP certificate.} The LP relaxation is solved with HiGHS~\cite{highs} in about 0.1\,s for a week. Any plan's cost divided by the bound is a guaranteed worst-case ratio.
+
+\textbf{Heuristics.} Greedy rules include first-fit decreasing and longest-processing-time assignment. The randomized methods are: randomized sampling (perturbed longest-first orders with softmax room-day choices, followed by local search), LP randomized rounding with repair, and rollout of a randomized base policy. All keep the best plan found within a wall-clock budget and finish with smallest-variance-first (SVF) sequencing, which places the most variable cases last.
+
+\textbf{Exact references.} The MILP is solved with HiGHS (single thread), optionally warm-started with the randomized plan. CP-SAT from OR-Tools~\cite{ortools} is used as a second reference.
+
+\textbf{Baseline.} The common-sense baseline mimics manual booking: cases are taken in waiting-list order (a seeded random order), and each case goes to the earliest eligible room-day that still has room within the regular 480 minutes; overtime up to the cap is used only if no room-day can take it in regular time, otherwise the case is postponed. Cases are booked at the specialty mean and operated in waiting-list order. A second baseline uses the same rule with procedure-mean booking.
+
+\textbf{Simulation.} A SimPy discrete-event simulation runs each planned week with stage durations and turnovers drawn from the fitted distributions. Emergencies arrive as a Poisson process (1 per day on average, trauma or general surgery) and take the earliest available eligible room between cases. An elective case that would start after minute 420 is cancelled. Cancelled cases (postponed or cancelled on the day) are counted at their expected duration. Each comparison uses 500 replications with common random numbers, so all methods of a week see the same realised durations and emergencies.
+
+\section{Results}
+
+\subsection{Baseline versus proposed method}
+Table~\ref{tab:base} and Figure~\ref{fig:base} compare the methods on ten independent weeks (seeds 1--10). The proposed method reduces the mean simulated weekly cost from 11{,}683 to 6{,}925 weighted minutes. The average of the week-by-week reductions is 40.3\% (standard deviation 5.4 points, range 32.8--52.6\%), and the method is better in all ten weeks. Cancelled cases fall from 8.2 to 2.6 per week and cancelled minutes by 65.5\%; idle time falls by 25.1\% and utilisation rises from 81.6\% to 86.4\%. Overtime is almost unchanged ($-2.2\%$): the gain comes from fewer cancellations and less idle time, while SVF sequencing trades some overtime for far fewer cancellations. The baseline with procedure-mean booking reaches 9{,}617 ($-17.7\%$). The exact MIP (60\,s, warm-started) gives 6{,}881, close to the randomized method.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Simulated weekly performance, mean $\pm$ standard deviation across 10 weeks (500 CRN replications per week). Cost change is relative to the baseline.}
+\label{tab:base}
+\vspace{2pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & Overtime & Cancelled & Cancelled & Idle & Util. & Cost \\
+ & (min) & (cases) & (min) & (min) & (\%) & (weighted min) \\
+\midrule
+Baseline (specialty mean) & $983\pm116$ & $8.2\pm1.3$ & $1030\pm174$ & $2555\pm145$ & 81.6 & $11{,}683\pm1430$ \\
+Baseline + procedure mean & $804\pm121$ & $9.4\pm1.8$ & $839\pm135$ & $2174\pm107$ & 84.1 & $9{,}617\pm624$ ($-17.7\%$) \\
+Waiting-list fit + q70 & $686\pm74$ & $9.6\pm0.8$ & $1105\pm221$ & $2378\pm206$ & 82.9 & $11{,}066\pm1567$ ($-5.3\%$) \\
+Randomized + q70, list order & $818\pm97$ & $5.7\pm1.3$ & $535\pm107$ & $1956\pm106$ & 86.1 & $7{,}621\pm687$ ($-34.8\%$) \\
+\textbf{Proposed method} & $961\pm116$ & $\mathbf{2.6\pm0.7}$ & $\mathbf{355\pm76}$ & $\mathbf{1913\pm102}$ & \textbf{86.4} & $\mathbf{6{,}925\pm518}$ ($\mathbf{-40.3\%}$) \\
+MIP 60\,s (q70, SVF) & $970\pm117$ & $2.5\pm0.7$ & $343\pm86$ & $1911\pm106$ & 86.4 & $6{,}881\pm556$ ($-40.6\%$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.72\textwidth]{article_figures/fig_baseline_comparison.png}
+\caption{Mean simulated weekly cost; dots are individual weeks.}
+\label{fig:base}
+\end{figure}
+
+\subsection{Where the gain comes from}
+Because booking, assignment and sequencing interact, we evaluate all eight combinations of baseline versus improved booking (specialty mean versus procedure q70), assignment (waiting-list fit versus randomized) and sequencing (list order versus SVF), and attribute the gain with Shapley values. Of the total reduction of 4{,}758 weighted minutes per week, booking accounts for 1{,}998 (42.0\%), assignment for 1{,}869 (39.3\%) and sequencing for 891 (18.7\%). The interaction matters: q70 booking combined with waiting-list fit postpones cases (1--3 planned postponements in 9 of 10 weeks) and improves on the baseline by only 5.0\%, whereas with randomized assignment it gives the best results. Booking at the procedure mean helps the baseline ($-17.7\%$) but less than q70 helps the optimized plan.
+
+\subsection{Anytime comparison and exact MIP reference}
+On the base week (seed 42, procedure-mean booking, LP bound 2{,}113), randomized sampling reaches a planned cost of 2{,}322 within 0.05\,s (1.099 times the LP bound). Cold CP-SAT on one core finds no plan within 0.5\,s and reaches 4{,}150 after 5\,s. Table~\ref{tab:mip} gives the exact MIP solved by HiGHS. Cold, it needs minutes to approach the randomized plan: gap 8.9\% at 60\,s and 1.9\% at 300\,s. Warm-started with the randomized plan, it certifies that plan within 4.2\% after 1\,s and 1.2\% after 300\,s, without improving it. The MIP therefore solves the weekly plan well within minutes when warm-started. The advantage of the randomized methods is speed: they produce a certified plan in about a second, which matters for day-before and intra-day re-planning. In simulation, the warm 60\,s MIP plan costs 8{,}520 and the randomized plan 8{,}531. Across the ten q70 weeks, the randomized plan is within 2.5\% of the 60\,s MIP bound in the median week, but the LP bound is loose on weeks with very long cases.
+
+A small scaling check (6, 12 and 24 rooms, 83--352 cases, three seeds each) shows the LP bound taking 0.06--0.22\,s, 1.6--2.5\,s and 16--84\,s, while randomized sampling stays within its 1\,s budget.
+
+\begin{table}[!htb]
+\centering\small
+\caption{HiGHS MIP on the base week (single thread). Objective is the planned cost; gap is the relative MIP gap.}
+\label{tab:mip}
+\vspace{2pt}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{Cold start} & \multicolumn{4}{c}{Warm start (randomized plan)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Limit & 1\,s & 10\,s & 60\,s & 300\,s & 1\,s & 10\,s & 60\,s & 300\,s \\
+\midrule
+Objective & 53{,}744 & 3{,}066 & 2{,}518 & 2{,}338 & 2{,}321 & 2{,}321 & 2{,}321 & 2{,}321 \\
+Best bound & 2{,}279 & 2{,}292 & 2{,}293 & 2{,}293 & 2{,}224 & 2{,}284 & 2{,}287 & 2{,}294 \\
+Gap & 95.8\% & 25.2\% & 8.9\% & 1.9\% & 4.2\% & 1.6\% & 1.5\% & 1.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Value of information}
+\label{sec:voi}
+Following the view that data are valuable only through the decisions they improve~\cite{kpr}, we judge booking forecasts by the simulated cost of the plans they produce. On the base week, the procedure mean has the lowest prediction error (MAE 34.1\,min) but a simulated cost of 8{,}783; the procedure 70\% quantile has a larger error (MAE 38.4\,min, bias $+15.5$\,min) but the lowest cost, 8{,}454. The specialty mean costs 12{,}525 and the global mean 19{,}526. Larger buffers reduce overtime but cause postponements: q75 costs 9{,}660 and q80 costs 11{,}564. Accuracy and decision value therefore disagree, and the right buffer depends on the cost weights.
+
+\subsection{Actionable deviation analysis}
+The third part follows the interestingness-of-deviations framework of Piatetsky-Shapiro and Matheus~\cite{pm}: a deviation is interesting if acting on it is beneficial. The German data serve as an external norm for a hospital's level of care. We built a \textbf{synthetic} hospital by scaling five process times of the norm: general-surgery turnover $\times1.8$, trauma induction $\times1.8$, ENT lead-in $\times1.55$, general-surgery incision-to-closure $\times1.18$ and gynaecology emergence $\times1.7$. From 3{,}000 simulated observed cases, the drill-down compares the hospital with the norm from hospital level (163.0 vs 147.2\,min per case, $+15.9$) to specialty (general surgery $+35.6$, trauma $+15.2$, gynaecology $+6.6$, ENT $+6.3$\,min per case), then to stage and to the procedure codes contributing most. It recovers all five injected deviations and flags no others.
+
+Each detected deviation is scored by the weekly simulated cost saved if that stage returned to the norm (counterfactual DES with common random numbers), multiplied by an assumed probability that the corresponding action succeeds. Table~\ref{tab:dev} and Figure~\ref{fig:dev} show the ranking. The largest raw deviation, general-surgery incision-to-closure ($+24.1$\,min per case), has the largest raw benefit (1{,}647) but ranks third once its low success probability (0.25) is taken into account. ENT lead-in, only fourth by raw excess, ranks first. Across 15 combinations of cost weights and success probabilities, ENT lead-in is first in 10 and second in 5; gynaecology emergence is fourth and trauma induction fifth in all 15.
+
+\begin{table}[!htb]
+\centering\small
+\caption{Actionable deviation analysis for the synthetic hospital. Benefit is the simulated weekly cost saved if the deviation returns to the norm.}
+\label{tab:dev}
+\vspace{2pt}
+\begin{tabular}{rlrrrrr}
+\toprule
+Rank & Deviation (specialty, stage) & Excess & Rel. & Benefit & $p_{\text{succ}}$ & Priority \\
+ & & (min/case) & gap & & & score \\
+\midrule
+1 & ENT, surgical lead-in & $+9.5$ & $+59\%$ & 1{,}132 & 0.60 & 679 \\
+2 & General surgery, OR cleaning & $+11.1$ & $+82\%$ & 618 & 0.75 & 463 \\
+3 & General surgery, incision-to-closure & $+24.1$ & $+20\%$ & 1{,}647 & 0.25 & 412 \\
+4 & Gynaecology, anaesthesia emergence & $+4.9$ & $+64\%$ & 259 & 0.50 & 129 \\
+5 & Trauma, anaesthesia induction & $+15.4$ & $+82\%$ & 59 & 0.65 & 39 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.7\textwidth]{article_figures/fig_layer3_deviation_actions.png}
+\caption{Raw simulated benefit and priority score (benefit $\times$ success probability) of each detected deviation (synthetic hospital).}
+\label{fig:dev}
+\end{figure}
+
+\section{How it will be used}
+The tool chain supports four rhythms of theatre management.
+\begin{itemize}\itemsep1pt
+  \item \textbf{Quarterly or monthly review.} Refit the stage distributions on the hospital's own timestamps; run the actionable deviation analysis against external or internal norms and review the ranked action list with the clinical teams; re-check which booking quantile minimises simulated cost.
+  \item \textbf{Weekly plan.} Build next week's plan with the MIP warm-started by the randomized method, certify it with the bound, and simulate what-if scenarios (extra session, different buffer, emergency load).
+  \item \textbf{Day-before.} Re-optimise the frozen list for the next day, apply SVF sequencing, and flag rooms likely to overrun or to cancel a case, using the simulation.
+  \item \textbf{Intra-day.} Fast randomized re-planning after emergencies or overruns. This is future work and is not yet built.
+\end{itemize}
+The hospital needs timestamped perioperative data (start of anaesthesia, incision, closure, end of anaesthesia, cleaning), the elective list and room eligibility. Cost weights and success probabilities are set by the hospital; the sensitivity analysis shows which recommendations are robust to them.
+
+\section{Limitations and next steps}
+The deviation analysis uses a synthetic hospital with assumed deviations and success probabilities. Stages are sampled independently. There are no staff rosters or recovery-room data, and the data are German, not Swiss. The baseline is a plausible manual rule, but real booking practice may differ. The intra-day module is not built. The LP bound is loose on some weeks, and the MIP bound is tighter but costs more time; scaling beyond about 350 cases makes the LP slower, although the randomized method stays within its budget. Next steps are to test the pipeline on hospital data, add staff and recovery constraints, and build intra-day re-planning.
+
+\begin{thebibliography}{9}\small
+\bibitem{kpr} J.~Kleinberg, C.~Papadimitriou, P.~Raghavan. A microeconomic view of data mining. \emph{Data Mining and Knowledge Discovery} 2:311--324, 1998.
+\bibitem{pm} G.~Piatetsky-Shapiro, C.~J.~Matheus. The interestingness of deviations. In \emph{Papers from the AAAI Workshop on Knowledge Discovery in Databases}, Technical Report WS-94-03, AAAI Press, pp.~25--36, 1994.
+\bibitem{zenodo} G.~Korzhenevich, A.~Zander. Surgical case mixes and distributions of perioperative surgical process durations for German hospitals (Version 1) [Data set]. Zenodo, 2022. \url{https://doi.org/10.5281/zenodo.7147921}.
+\bibitem{lh} G.~Leeftink, E.~W.~Hans. Case mix classification and a benchmark set for surgery scheduling. \emph{Journal of Scheduling} 21(1):17--33, 2018.
+\bibitem{highs} Q.~Huangfu, J.~A.~J.~Hall. Parallelizing the dual revised simplex method. \emph{Mathematical Programming Computation} 10(1):119--142, 2018.
+\bibitem{ortools} L.~Perron, V.~Furnon. OR-Tools. Google. \url{https://developers.google.com/optimization/}.
+\end{thebibliography}
+\end{document}

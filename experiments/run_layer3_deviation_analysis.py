@@ -1,4 +1,4 @@
-"""Layer 3 experiment: KEFIR-style deviation detection, counterfactual DES ranking, and sensitivity."""
+"""Layer 3 experiment: actionable deviation detection, counterfactual DES ranking, and sensitivity."""
 
 from __future__ import annotations
 
@@ -14,11 +14,11 @@ import numpy as np
 
 from theatre.data import load_german_dataset
 from theatre.instance import check_schedule, generate_weekly_instance
-from theatre.kefir import (
+from theatre.deviation_analysis import (
     DEFAULT_SYNTHETIC_DEVIATIONS,
     detect_deviations,
-    rank_kefir_actions,
-    run_kefir_sensitivity,
+    rank_deviation_actions,
+    run_deviation_sensitivity,
 )
 from theatre.solvers import solve_random_sampling
 
@@ -52,8 +52,8 @@ def main() -> None:
             f"(+{det.excess_min:4.1f}m, +{det.rel_gap_pct:4.1f}%, n={det.n_obs}) | top OPS: {top_str}"
         )
 
-    # 2. Counterfactual 500-rep DES & KEFIR ranking
-    base_sim, cf_sims, ranked = rank_kefir_actions(
+    # 2. Counterfactual 500-rep DES & actionable deviation analysis ranking
+    base_sim, cf_sims, ranked = rank_deviation_actions(
         inst,
         sched,
         ds,
@@ -66,13 +66,13 @@ def main() -> None:
         f"\nSynthetic hospital baseline DES: mean_cost={base_sim.mean_cost:.1f}, "
         f"OT={base_sim.mean_overtime:.1f}m, Canc={base_sim.mean_cancelled_min:.1f}m, Idle={base_sim.mean_idle:.1f}m"
     )
-    print("=== Ranked KEFIR Action List ===")
+    print("=== Ranked action list ===")
     action_rows = []
     for a in ranked:
         print(
             f"  #{a.rank} {a.action_label:56s} | OT saved={a.overtime_saved_min:5.1f}m "
             f"Canc saved={a.cancelled_saved_min:5.1f}m | Benefit={a.cost_benefit:6.1f} * p={a.p_success:.2f} "
-            f"=> KEFIR={a.kefir_score:6.1f}"
+            f"=> priority score={a.priority_score:6.1f}"
         )
         action_rows.append(a.__dict__)
 
@@ -82,7 +82,7 @@ def main() -> None:
         writer.writerows(action_rows)
 
     # 3. Sensitivity analysis across 5 cost-weight regimes x 3 p_success scenarios = 15 regimes
-    sens_rows = run_kefir_sensitivity(base_sim, cf_sims, ranked)
+    sens_rows = run_deviation_sensitivity(base_sim, cf_sims, ranked)
     with open(RESULTS_DIR / "layer3_sensitivity.csv", "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(sens_rows[0].keys()))
         writer.writeheader()
@@ -123,17 +123,17 @@ def main() -> None:
             indent=2,
         )
 
-    # Colour horizontal bar chart: Raw Counterfactual Benefit vs KEFIR Score
+    # Colour horizontal bar chart: Raw Counterfactual Benefit vs priority score
     fig, ax = plt.subplots(figsize=(9.0, 4.6), dpi=160)
     y = np.arange(len(ranked))
     h = 0.36
 
     labels = [f"#{a.rank} {a.action_label}" for a in ranked]
     benefits = [a.cost_benefit for a in ranked]
-    scores = [a.kefir_score for a in ranked]
+    scores = [a.priority_score for a in ranked]
 
     ax.barh(y - h / 2, benefits, height=h, color="#93c5fd", edgecolor="#2563eb", label="Raw DES cost benefit (if 100% fixed)")
-    ax.barh(y + h / 2, scores, height=h, color="#059669", edgecolor="#065f46", label="KEFIR score (Benefit × p_success)")
+    ax.barh(y + h / 2, scores, height=h, color="#059669", edgecolor="#065f46", label="priority score (Benefit × p_success)")
 
     for i, (b, s, a) in enumerate(zip(benefits, scores, ranked)):
         ax.text(b + 15, i - h / 2, f"{b:.0f}", va="center", fontsize=8.5, color="#1e40af")
@@ -143,12 +143,12 @@ def main() -> None:
     ax.set_yticklabels(labels, fontsize=9)
     ax.invert_yaxis()
     ax.set_xlabel("Expected weekly operating-cost reduction (weighted minutes)", fontsize=10)
-    fig.suptitle("Layer 3: KEFIR Action Ranking — Raw Benefit vs Actionable Priority", fontsize=11.5, fontweight="bold", y=0.98)
+    fig.suptitle("Layer 3: Actionable Deviation Analysis — Raw Benefit vs Actionable Priority", fontsize=11.5, fontweight="bold", y=0.98)
     ax.set_xlim(0, max(benefits) * 1.28)
     ax.grid(True, axis="x", linestyle=":", alpha=0.5)
     ax.legend(fontsize=9, loc="lower right")
     fig.tight_layout()
-    fig.savefig(RESULTS_DIR / "fig_layer3_kefir.png")
+    fig.savefig(RESULTS_DIR / "fig_layer3_deviation_actions.png")
     plt.close(fig)
     print(f"Saved Layer 3 results and plot to {RESULTS_DIR}")
 

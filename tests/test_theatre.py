@@ -15,7 +15,7 @@ from theatre.instance import (
     evaluate_planned_schedule,
     generate_weekly_instance,
 )
-from theatre.kefir import DEFAULT_SYNTHETIC_DEVIATIONS, detect_deviations, rank_kefir_actions
+from theatre.deviation_analysis import DEFAULT_SYNTHETIC_DEVIATIONS, detect_deviations, rank_deviation_actions
 from theatre.simulator import simulate_schedule
 from theatre.solvers import (
     solve_cpsat,
@@ -161,7 +161,7 @@ def TheatreInstance_with_em(inst, rate: float):
     return replace(inst, config=cfg2)
 
 
-def test_kefir_detects_all_injected_deviations(dataset, weekly_instance):
+def test_deviation_detects_all_injected_deviations(dataset, weekly_instance):
     summary, detected = detect_deviations(
         dataset, deviations=DEFAULT_SYNTHETIC_DEVIATIONS, n_observed_cases=3000, seed=2026
     )
@@ -171,9 +171,9 @@ def test_kefir_detects_all_injected_deviations(dataset, weekly_instance):
     assert expected_keys.issubset(found_keys), f"Missed deviations: {expected_keys - found_keys}"
 
     sched = solve_lpt(weekly_instance)
-    base_sim, cf_sims, ranked = rank_kefir_actions(
+    base_sim, cf_sims, ranked = rank_deviation_actions(
         weekly_instance, sched, dataset, detected, n_replications=50, seed=500
     )
     assert len(ranked) == len(detected)
-    assert ranked[0].kefir_score > 0
+    assert ranked[0].priority_score > 0
     assert ranked[0].cost_benefit > 0

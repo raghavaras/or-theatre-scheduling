@@ -1,11 +1,11 @@
-"""Layer 3: KEFIR-style deviation detection, drill-down, and action ranking.
+"""Layer 3: actionable deviation analysis: detection, drill-down, and action ranking.
 
-Inspired by Piatetsky-Shapiro & Matheus (1994), "The Interestingness of Deviations" (KEFIR):
+Inspired by Piatetsky-Shapiro & Matheus (1994), "The Interestingness of Deviations":
   - Compare a hospital's observed surgical process times against external norms
     (the German University Clinics 2019 dataset).
   - Drill down: Overall -> Specialty -> Stage -> Top contributing OPS procedures.
   - Score each detected deviation by:
-        KEFIR score = Estimated Benefit (simulated weekly cost saved if restored to norm)
+        priority score = Estimated Benefit (simulated weekly cost saved if restored to norm)
                       * p_success (probability the management intervention succeeds).
   - Run sensitivity analysis across varied cost-weight regimes and success-probability scenarios.
 """
@@ -49,7 +49,7 @@ class DetectedDeviation:
 
 @dataclass(frozen=True)
 class RankedAction:
-    """One KEFIR-ranked management action with counterfactual DES savings."""
+    """One actionable deviation analysis-ranked management action with counterfactual DES savings."""
 
     rank: int
     specialty: str
@@ -62,7 +62,7 @@ class RankedAction:
     idle_delta_min: float
     cost_benefit: float
     p_success: float
-    kefir_score: float
+    priority_score: float
 
 
 DEFAULT_SYNTHETIC_DEVIATIONS: Tuple[SyntheticDeviation, ...] = (
@@ -201,7 +201,7 @@ def detect_deviations(
     return drilldown_summary, detected
 
 
-def rank_kefir_actions(
+def rank_deviation_actions(
     instance: TheatreInstance,
     schedule: Schedule,
     dataset: GermanDataset,
@@ -210,7 +210,7 @@ def rank_kefir_actions(
     n_replications: int = 500,
     seed: int = 3000,
 ) -> Tuple[SimSummary, Dict[Tuple[str, str], SimSummary], List[RankedAction]]:
-    """Run counterfactual DES for each detected deviation and compute KEFIR rankings."""
+    """Run counterfactual DES for each detected deviation and compute priority rankings."""
     full_scales: Dict[Tuple[str, str], float] = {
         (d.specialty, d.stage): d.scale_factor for d in deviations
     }
@@ -259,11 +259,11 @@ def rank_kefir_actions(
                 idle_delta_min=idle_delta,
                 cost_benefit=benefit,
                 p_success=p_succ,
-                kefir_score=benefit * p_succ,
+                priority_score=benefit * p_succ,
             )
         )
 
-    raw_actions.sort(key=lambda a: -a.kefir_score)
+    raw_actions.sort(key=lambda a: -a.priority_score)
     ranked = [
         RankedAction(**{**a.__dict__, "rank": i + 1})
         for i, a in enumerate(raw_actions)
@@ -271,12 +271,12 @@ def rank_kefir_actions(
     return baseline_sim, cf_sims, ranked
 
 
-def run_kefir_sensitivity(
+def run_deviation_sensitivity(
     baseline_sim: SimSummary,
     cf_sims: Dict[Tuple[str, str], SimSummary],
     ranked_baseline: List[RankedAction],
 ) -> List[Dict[str, object]]:
-    """Re-score KEFIR actions across varied cost-weight regimes and p_success scenarios."""
+    """Re-score actions across varied cost-weight regimes and p_success scenarios."""
     weight_regimes: List[Tuple[str, CostWeights]] = [
         ("baseline (3/6/1)", CostWeights(overtime=3.0, cancel=6.0, idle=1.0)),
         ("cancel-heavy (3/12/1)", CostWeights(overtime=3.0, cancel=12.0, idle=1.0)),
@@ -320,7 +320,7 @@ def run_kefir_sensitivity(
                         "action_label": lbl,
                         "benefit": ben,
                         "p_success": ps,
-                        "kefir_score": sc,
+                        "priority_score": sc,
                     }
                 )
     return rows
