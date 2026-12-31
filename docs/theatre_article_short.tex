@@ -1,0 +1,98 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,margin=1.9cm]{geometry}
+\usepackage{amsmath,booktabs,graphicx,xcolor,microtype,caption,placeins}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf,skip=4pt}
+\captionsetup[table]{position=top}
+\setlength{\parskip}{2pt}
+\setlength{\textfloatsep}{8pt}
+\setlength{\intextsep}{6pt}
+\definecolor{accent}{HTML}{1F4E79}
+
+\title{\vspace{-1.2cm}\color{accent}\textbf{Fast certified scheduling of operating theatres under uncertainty:\\ optimisation, simulation and decision-focused analytics}}
+\author{Raghav Aras\\ \small raghav.aras@gmail.com \;\textperiodcentered\; Coding assisted by Grok.}
+\date{}
+
+\begin{document}
+\maketitle
+\vspace{-1.1cm}
+
+\begin{abstract}
+\noindent We simulated a synthetic surgical department the size of the Geneva University Hospitals (HUG) adult theatres, using German open data on surgery durations, and solved its weekly scheduling problem. We solved it with a one-second randomised method and compared this method with a manual-style baseline and an exact MIP solver. We tested each plan by discrete-event simulation with random durations and emergencies. We estimated plan quality with a linear-programming lower bound. We also ranked process deviations into a list of improvement actions.
+\end{abstract}
+
+\section{Problem and model}
+Surgery durations are random and emergencies arrive without warning. Each week, every elective case is assigned to an eligible room-day or postponed, and the cases in each room-day are sequenced. With booked duration $b_i$, turnover $t_i$ and an 8-hour session $H=480$ minutes, a plan minimises
+\[
+\min\;\sum_{r,d}\Big(3\,(L_{rd}-H)^+ + (H-L_{rd})^+\Big)+6\sum_{i\ \text{postponed}} b_i,
+\quad 0\le (L_{rd}-H)^+\le 120,
+\]
+where $L_{rd}$ is the planned load of room-day $(r,d)$, including turnovers between cases. The weights are modelling choices. The assignment is fixed before durations are known; a SimPy discrete-event simulation then evaluates it with random durations, emergencies and cancellation of any case that would start after minute 420.
+
+\section{Method}
+\begin{itemize}\itemsep1pt
+\item \textbf{Booking:} reserve the 70th-percentile duration ($q_{70}$) of each procedure.
+\item \textbf{Assignment:} for one second, try randomised assignments (perturbed longest-first orders with local search) and keep the best plan.
+\item \textbf{Sequencing:} schedule the least variable cases first and the most variable last.
+\item \textbf{Certification:} solve the linear-programming (LP) relaxation of the planning model with HiGHS~\cite{highs} to obtain a lower bound on cost.
+\end{itemize}
+
+\section{Results at HUG scale}
+We modelled 29 rooms over five days. The baseline takes cases in waiting-list order, assigns each to the first eligible room-day that fits, books the specialty-average duration and keeps the waiting-list order. We compared both methods on ten weeks, with 500 simulations per week and the same random draws for each method.
+
+\begin{table}[h]
+\centering\small
+\caption{Weekly averages with 420 candidate cases (about 90\% load). Cancelled cases include postponed cases.}
+\label{tab:res}
+\vspace{2pt}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Cost (weighted min) & Cancelled cases & Idle (min) & Utilisation \\
+\midrule
+Baseline & 53{,}846 & 32.9 & 12{,}062 & 81.8\% \\
+\textbf{Proposed method} & \textbf{33{,}493} & \textbf{14.0} & \textbf{9{,}318} & \textbf{86.0\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The proposed method reduced cost by 37.4\% on average across weeks and was better in all ten weeks. Cancelled cases fell by 57\%, while overtime was almost unchanged ($-3\%$).
+
+\begin{itemize}\itemsep1pt
+\item \textbf{Stress test.} With 600 cases (about 128\% load), cost fell by 25.7\%, from 168{,}165 to 124{,}978; cancelled minutes and idle time decreased, while overtime increased.
+\item \textbf{Ablation.} Of the saving at 420 cases, a Shapley decomposition attributes 65.3\% to booking, 18.7\% to assignment and 16.0\% to sequencing.
+\end{itemize}
+
+\textbf{Exact MIP.} On the first 420-case week, HiGHS started cold remained at a 93\% gap after 300\,s. Started from the randomised plan, it returned the same plan and certified it within a 17.0\% gap after 60\,s (7.6\% at 600 cases); more time did not improve it. The LP bound took about 6--22\,s per week, against one second for the randomised method, whose advantage is speed for day-before and intra-day re-planning.
+
+\section{Actionable deviation analysis}
+Following Piatetsky-Shapiro and Matheus~\cite{pm}, we rank a hospital's deviations from external norms by the simulated cost saved if the process returned to the norm, multiplied by the assumed probability that the corrective action succeeds. In a six-room synthetic hospital with five injected deviations, the analysis found all five and no others (Figure~\ref{fig:dev}). The largest deviation, general-surgery operating time, ranked third because its assumed success probability was low; standardising ENT instrument trays ranked first in 10 of 15 sensitivity scenarios.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\textwidth]{article_figures/summary_actions.pdf}
+\caption{Actionable deviation analysis: expected weekly benefit in weighted minutes (six-room synthetic hospital).}
+\label{fig:dev}
+\end{figure}
+
+\section{How it will be used}
+\begin{itemize}\itemsep1pt
+\item \textbf{Weekly:} build next week's plan, check it against the bound and simulate alternatives.
+\item \textbf{Day before:} re-plan the confirmed list and flag rooms likely to overrun or cancel a case.
+\item \textbf{Monthly or quarterly:} review the ranked improvement actions with clinical teams and update duration estimates from the hospital's timestamps.
+\end{itemize}
+
+\section{Limitations}
+\begin{itemize}\itemsep1pt
+\item The hospital is synthetic, calibrated only to HUG's public figures: 29 adult operating rooms and about 31{,}000 operations a year~\cite{hug}. The main test uses 420 elective cases a week, the approximate share of these adult rooms.
+\item Durations and the specialty mix come from German university-clinic data~\cite{zenodo}, not from HUG.
+\item Staff and recovery constraints are omitted; deviation success probabilities are assumed, and intra-day re-planning is not yet built.
+\end{itemize}
+
+\begin{thebibliography}{9}\small
+\setlength{\itemsep}{0pt}
+\bibitem{highs} Q.~Huangfu, J.~A.~J.~Hall. Parallelizing the dual revised simplex method. \emph{Mathematical Programming Computation} 10(1):119--142, 2018.
+\bibitem{pm} G.~Piatetsky-Shapiro, C.~J.~Matheus. The interestingness of deviations. In \emph{Papers from the AAAI Workshop on Knowledge Discovery in Databases}, WS-94-03, AAAI Press, 1994, 25--36.
+\bibitem{zenodo} G.~Korzhenevich, A.~Zander. Surgical case mixes and distributions of perioperative surgical process durations for German hospitals [Data set]. Zenodo, 2022.
+\bibitem{hug} H\^opitaux universitaires de Gen\`eve. \href{https://www.hug.ch/faits-et-chiffres}{Faits et chiffres}; \href{https://www.hug.ch/actualite/construire-hopital-demain/chirurgie-du-futur-hug-inaugurent-29-salles-operatoires-pointe}{29 new adult operating rooms}, 2025.
+\end{thebibliography}
+\end{document}
