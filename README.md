@@ -107,6 +107,7 @@ The article now reports weeks calibrated to the size of the Geneva University Ho
 
 ## Article and baseline comparison
 
+* Two-page executive summary: [docs/theatre_summary.pdf](docs/theatre_summary.pdf) (source [docs/theatre_summary.tex](docs/theatre_summary.tex)).
 * Short article: [docs/theatre_article.pdf](docs/theatre_article.pdf) (source [docs/theatre_article.tex](docs/theatre_article.tex)). The headline results are now the HUG-scale experiments above; the small-instance results below are kept for reference.
 * Common-sense baseline vs proposed method, 10 weeks, 500 CRN replications: [results/baseline_summary.csv](results/baseline_summary.csv), per week [results/baseline_weeks.csv](results/baseline_weeks.csv). Baseline = waiting-list order (seeded random order), first fit into the earliest eligible room-day within the regular 480-min session, overtime cap only if nothing fits, otherwise postponed; booked at the specialty mean; within-day order = waiting-list order. Proposed method = OPS q70 booking + randomized sampling (1 s) + smallest-variance-first sequencing.
 * Mean simulated weekly cost: baseline 11,683; baseline + OPS-mean booking 9,617; proposed method 6,925 (average week-by-week reduction 40.3%, sd 5.4 points, range 32.8-52.6%, better in 10/10 weeks); MIP 60 s 6,881.
