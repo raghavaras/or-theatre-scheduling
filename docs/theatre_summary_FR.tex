@@ -1,0 +1,112 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[a4paper,top=1.65cm,bottom=1.45cm,left=2.1cm,right=2.1cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\frenchbsetup{StandardLists=true}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{courier}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{navy}{HTML}{1B3A5C}
+\definecolor{teal}{HTML}{2A7B76}
+\definecolor{slate}{HTML}{5C6670}
+\definecolor{tint}{HTML}{F4F7FA}
+\definecolor{rulegray}{HTML}{D0D7DE}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.32em}
+\renewcommand{\baselinestretch}{1.04}
+
+\titleformat{\section}{\normalfont\large\bfseries\color{navy}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{0.65em}{0.22em}
+
+\setlist[itemize]{leftmargin=1.2em, itemsep=0.12em, topsep=0.18em, parsep=0pt, label=\textcolor{teal}{\textbullet}}
+
+\begin{document}
+
+{\Large\bfseries\color{navy} Programmation opératoire en situation d'incertitude}\\[0.18em]
+{\normalsize\color{slate} Synthèse --- Programmation hebdomadaire et analyse des écarts actionnables}\\[0.32em]
+{\footnotesize\color{slate} Raghav Aras, Ph.D.\quad$\cdot$\quad\texttt{github.com/raghavaras}\quad$\cdot$\quad\texttt{raghav.aras@gmail.com}\quad$\cdot$\quad décembre 2026}\\[0.05em]
+{\footnotesize\color{slate} Code réalisé avec l'aide de Grok.\quad$\cdot$\quad \href{https://github.com/raghavaras/or-theatre-scheduling}{\texttt{github.com/raghavaras/or-theatre-scheduling}}}\\[0.18em]
+{\color{navy}\rule{\textwidth}{1.2pt}}
+
+\vspace{0.3em}
+
+\noindent\colorbox{tint}{%
+  \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
+    \vspace{0.2em}
+    \textbf{\color{navy}Ce que nous avons fait.}
+    Nous avons simulé un service de chirurgie de la taille des blocs opératoires adultes des HUG (29 salles d'opération, environ 420 interventions par semaine, durées issues de données ouvertes allemandes) et résolu sa programmation opératoire hebdomadaire : durée à réserver, salle, jour et ordre de passage de chaque intervention. Nous avons utilisé une méthode randomisée en une seconde, vérifiée par un solveur exact (MIP), et testé chaque programme sur 500 semaines simulées avec des durées aléatoires et des urgences. Nous avons aussi établi une liste priorisée d'actions d'amélioration des processus.
+    \vspace{0.2em}
+  }%
+}
+
+\section{Le problème}
+La durée des interventions varie, et les urgences surviennent à l'improviste. Une journée trop chargée entraîne des annulations ou des heures supplémentaires ; une journée trop peu remplie, du temps d'inoccupation des salles. La direction des blocs opératoires a besoin d'un programme équilibré, révisable rapidement si la liste des interventions change.
+
+\section{Ce que nous avons développé}
+\begin{itemize}
+  \item \textbf{Réservation.} Réserver le 70\textsuperscript{e} centile de la durée de chaque intervention, avec une marge de sécurité.
+  \item \textbf{Affectation.} En une seconde, tester de nombreuses affectations randomisées et garder la meilleure.
+  \item \textbf{Ordre de passage.} Opérer d'abord les cas les plus prévisibles, pour limiter l'effet d'un aléa tardif.
+  \item \textbf{Analyse des écarts actionnables.} Comparer les temps de processus à des références externes ; classer les améliorations selon leur bénéfice et leurs chances de succès~\cite{pm}.
+\end{itemize}
+
+\section{Résultats à l'échelle des HUG}
+L'hôpital est \textbf{synthétique}. Il est calibré sur des données publiques des Hôpitaux universitaires de Genève (HUG) : 29 salles d'opération pour adultes et environ 31\,000 interventions par an~\cite{hug}. Les durées proviennent de données ouvertes allemandes.
+
+Le test principal porte sur 420 interventions candidates par semaine, soit environ 90\,\% de la capacité. Ce nombre est inférieur aux quelque 600 interventions hebdomadaires des HUG : ce total comprend la maternité et la pédiatrie, et les interventions des hôpitaux universitaires allemands sont relativement longues. Sur dix semaines simulées, par rapport à une règle manuelle fondée sur la durée moyenne par spécialité :
+\begin{itemize}
+  \item \textbf{Coût réduit de 37\,\% :} de 53\,846 à 33\,493 minutes pondérées par semaine, le coût combinant heures supplémentaires, temps d'inoccupation et annulations. Notre programme est meilleur sur les dix semaines.
+  \item \textbf{Meilleure utilisation des salles :} le taux d'utilisation passe de 81,8\,\% à 86,0\,\%.
+\end{itemize}
+
+\begin{center}
+  \includegraphics[width=\textwidth]{article_figures/summary_weekly_fr.pdf}\\[-0.1em]
+  {\footnotesize\color{slate} Résultats hebdomadaires : moyennes sur 10 semaines de 420 interventions, 500 simulations par semaine.}
+\end{center}
+
+\newpage
+
+\section{Analyse des écarts actionnables}
+L'analyse des écarts actionnables repère les étapes du processus qui durent plus longtemps que la référence externe. Dans notre démonstration, cinq problèmes connus ont été introduits dans un hôpital synthétique de six salles ; l'analyse les a tous retrouvés. Le classement multiplie l'économie simulée par une probabilité de succès supposée : l'écart le plus important n'est donc pas nécessairement celui à traiter en premier.
+
+\begin{center}
+  \includegraphics[width=\textwidth]{article_figures/summary_actions_fr.pdf}\\[-0.1em]
+  {\footnotesize\color{slate} Bénéfice hebdomadaire attendu en minutes pondérées (économie simulée $\times$ probabilité de succès supposée).}
+\end{center}
+
+\textbf{\color{navy}Rôle de l'optimisation exacte.} Un solveur exact (programmation linéaire en nombres entiers) fournit un programme aussi bon que le nôtre lorsqu'il part de celui-ci, et permet d'en vérifier la qualité. L'avantage de la méthode randomisée est sa rapidité : elle fournit un programme en une seconde environ, ce qui convient à la reprogrammation de la veille et en cours de journée.
+
+\section{Modalités d'utilisation}
+\begin{itemize}
+  \item \textbf{Chaque semaine :} établir le programme de la semaine suivante et simuler des variantes, comme l'ouverture d'une vacation supplémentaire ou la prise en charge d'un plus grand nombre d'urgences.
+  \item \textbf{La veille :} revoir le programme des interventions confirmées pour le lendemain, choisir l'ordre de passage et signaler les salles à risque de dépassement ou d'annulation.
+  \item \textbf{Chaque mois ou chaque trimestre :} examiner la liste des actions classées par priorité avec les équipes cliniques et actualiser les estimations de durée à partir des horodatages de l'hôpital.
+\end{itemize}
+L'hôpital fixe l'importance relative des heures supplémentaires, du temps d'inoccupation et des annulations. Dans une prochaine étape, la même reprogrammation rapide pourrait servir en cours de journée après une urgence ou un dépassement ; cette fonction n'est pas encore développée.
+
+\section{Outils utilisés}
+Python ; HiGHS pour l'optimisation linéaire et en nombres entiers ; OR-Tools CP-SAT comme référence supplémentaire lors des tests précédents sur six salles ; simulation à événements discrets avec SimPy ; données ouvertes allemandes sur les durées périopératoires (Korzhenevich et Zander, Zenodo 2022).
+
+\vfill
+{\color{rulegray}\rule{\textwidth}{0.5pt}}\\[0.18em]
+{\scriptsize\color{slate}
+\renewcommand{\baselinestretch}{1}\small\raggedright
+\footnotesize
+\begin{thebibliography}{9}
+\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{pm} G.~Piatetsky-Shapiro, C.~J.~Matheus. The interestingness of deviations. \emph{Papers from the AAAI Workshop on Knowledge Discovery in Databases}, WS-94-03, AAAI Press, 1994, 25--36.
+\bibitem{hug} H\^opitaux universitaires de Gen\`eve. \href{https://www.hug.ch/faits-et-chiffres}{Faits et chiffres} ; \href{https://www.hug.ch/actualite/construire-hopital-demain/chirurgie-du-futur-hug-inaugurent-29-salles-operatoires-pointe}{29 nouvelles salles d'opération pour adultes}, 2025.
+\end{thebibliography}
+}
+
+\end{document}
