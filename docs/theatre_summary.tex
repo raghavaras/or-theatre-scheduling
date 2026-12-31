@@ -40,8 +40,8 @@
 \noindent\colorbox{tint}{%
   \parbox{\dimexpr\textwidth-2\fboxsep\relax}{%
     \vspace{0.2em}
-    \textbf{\color{navy}The idea.}
-    Book a little extra time for each operation, let a fast computer search assign operations to rooms and days, and put the least predictable operations last. Separately, give the theatre manager a ranked list of process improvements.
+    \textbf{\color{navy}What we did.}
+    We simulated a surgical department the size of HUG's adult theatres (29 operating rooms, about 420 operations a week, durations from German open data) and solved its weekly scheduling problem: how much time to book for each operation, which room and day it goes to, and in what order. We solved it with a one-second randomised method, checked against an exact MIP solver, and tested each plan over 500 simulated weeks with random durations and emergencies. We also ranked process deviations into a list of improvement actions.
     \vspace{0.2em}
   }%
 }
@@ -67,7 +67,7 @@ The main test uses 420 candidate operations a week, about 90\% of capacity. We u
 \end{itemize}
 
 \begin{center}
-  \includegraphics[width=\textwidth]{article_figures/summary_weekly.pdf}\\[-0.1em]
+  \includegraphics[width=\textwidth]{figures/summary_weekly.pdf}\\[-0.1em]
   {\footnotesize\color{slate} What the theatre manager gets each week: averages over 10 weeks of 420 operations, 500 simulations per week.}
 \end{center}
 
@@ -77,7 +77,7 @@ The main test uses 420 candidate operations a week, about 90\% of capacity. We u
 Actionable deviation analysis looks for the process steps that take longer than the external norm. In our demonstration, a synthetic six-room hospital was given five known problems; the analysis found all five. The ranking multiplies the simulated saving by an assumed probability of success, so the largest deviation is not necessarily the first one to address.
 
 \begin{center}
-  \includegraphics[width=\textwidth]{article_figures/summary_actions.pdf}\\[-0.1em]
+  \includegraphics[width=\textwidth]{figures/summary_actions.pdf}\\[-0.1em]
   {\footnotesize\color{slate} Expected weekly benefit in weighted minutes (simulated saving $\times$ assumed chance of success).}
 \end{center}
 
