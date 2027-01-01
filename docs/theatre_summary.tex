@@ -58,7 +58,7 @@ Operations take a variable amount of time, and emergencies arrive without warnin
 \end{itemize}
 
 \section{Results at HUG scale}
-The hospital is \textbf{synthetic}. It is calibrated to public figures of the Geneva University Hospitals (HUG): 29 adult operating rooms and about 31,000 operations a year~\cite{hug}. Durations come from German open data.
+The hospital is \textbf{synthetic}. It is calibrated to public figures of the Geneva University Hospitals (HUG): 29 adult operating rooms and about 31,000 operations a year~\cite{hug}. Durations come from German open data~\cite{kz}.
 
 The main test uses 420 candidate operations a week, about 90\% of capacity. We use fewer than the HUG's roughly 600 weekly operations, because that total includes maternity and paediatric rooms and German university-clinic operations are relatively long. Across ten simulated weeks, compared with a manual rule that books each operation at its specialty average:
 \begin{itemize}
@@ -92,7 +92,7 @@ Actionable deviation analysis looks for the process steps that take longer than 
 The hospital sets the relative importance of overtime, idle time and cancellations. As a next step, the same fast re-planning could be used during the day after an emergency or an overrun; this is not yet built.
 
 \section{Tools used}
-Python; HiGHS for linear and mixed-integer optimisation; OR-Tools CP-SAT as an additional reference on the earlier six-room tests; SimPy discrete-event simulation; and German open data on perioperative durations (Korzhenevich and Zander, Zenodo 2022).
+Python; HiGHS for linear and mixed-integer optimisation; OR-Tools CP-SAT as an additional reference on the earlier six-room tests; SimPy discrete-event simulation; and German open data on perioperative durations (Korzhenevich and Zander, Zenodo 2022)~\cite{kz}.
 
 \vfill
 {\color{rulegray}\rule{\textwidth}{0.5pt}}\\[0.18em]
@@ -103,6 +103,7 @@ Python; HiGHS for linear and mixed-integer optimisation; OR-Tools CP-SAT as an a
 \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
 \bibitem{pm} G.~Piatetsky-Shapiro, C.~J.~Matheus. The interestingness of deviations. \emph{Papers from the AAAI Workshop on Knowledge Discovery in Databases}, WS-94-03, AAAI Press, 1994, 25--36.
 \bibitem{hug} H\^opitaux universitaires de Gen\`eve. \href{https://www.hug.ch/faits-et-chiffres}{Faits et chiffres}; \href{https://www.hug.ch/actualite/construire-hopital-demain/chirurgie-du-futur-hug-inaugurent-29-salles-operatoires-pointe}{29 new adult operating rooms}, 2025.
+\bibitem{kz} G.~Korzhenevich, A.~Zander. Surgical case mixes and distributions of perioperative surgical process durations for German hospitals (Version~1) [Data set]. Zenodo, 2022. \href{https://doi.org/10.5281/zenodo.7147921}{doi:10.5281/zenodo.7147921}. CC-BY-4.0.
 \end{thebibliography}
 }
 

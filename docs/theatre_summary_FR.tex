@@ -61,7 +61,7 @@ La durée des interventions varie, et les urgences surviennent à l'improviste. 
 \end{itemize}
 
 \section{Résultats à l'échelle des HUG}
-L'hôpital est \textbf{synthétique}. Il est calibré sur des données publiques des Hôpitaux universitaires de Genève (HUG) : 29 salles d'opération pour adultes et environ 31\,000 interventions par an~\cite{hug}. Les durées proviennent de données ouvertes allemandes.
+L'hôpital est \textbf{synthétique}. Il est calibré sur des données publiques des Hôpitaux universitaires de Genève (HUG) : 29 salles d'opération pour adultes et environ 31\,000 interventions par an~\cite{hug}. Les durées proviennent de données ouvertes allemandes~\cite{kz}.
 
 Le test principal porte sur 420 interventions candidates par semaine, soit environ 90\,\% de la capacité. Ce nombre est inférieur aux quelque 600 interventions hebdomadaires des HUG : ce total comprend la maternité et la pédiatrie, et les interventions des hôpitaux universitaires allemands sont relativement longues. Sur dix semaines simulées, par rapport à une règle manuelle fondée sur la durée moyenne par spécialité :
 \begin{itemize}
@@ -70,7 +70,7 @@ Le test principal porte sur 420 interventions candidates par semaine, soit envir
 \end{itemize}
 
 \begin{center}
-  \includegraphics[width=\textwidth]{article_figures/summary_weekly_fr.pdf}\\[-0.1em]
+  \includegraphics[width=\textwidth]{figures/summary_weekly_fr.pdf}\\[-0.1em]
   {\footnotesize\color{slate} Résultats hebdomadaires : moyennes sur 10 semaines de 420 interventions, 500 simulations par semaine.}
 \end{center}
 
@@ -80,7 +80,7 @@ Le test principal porte sur 420 interventions candidates par semaine, soit envir
 L'analyse des écarts actionnables repère les étapes du processus qui durent plus longtemps que la référence externe. Dans notre démonstration, cinq problèmes connus ont été introduits dans un hôpital synthétique de six salles ; l'analyse les a tous retrouvés. Le classement multiplie l'économie simulée par une probabilité de succès supposée : l'écart le plus important n'est donc pas nécessairement celui à traiter en premier.
 
 \begin{center}
-  \includegraphics[width=\textwidth]{article_figures/summary_actions_fr.pdf}\\[-0.1em]
+  \includegraphics[width=\textwidth]{figures/summary_actions_fr.pdf}\\[-0.1em]
   {\footnotesize\color{slate} Bénéfice hebdomadaire attendu en minutes pondérées (économie simulée $\times$ probabilité de succès supposée).}
 \end{center}
 
@@ -95,7 +95,7 @@ L'analyse des écarts actionnables repère les étapes du processus qui durent p
 L'hôpital fixe l'importance relative des heures supplémentaires, du temps d'inoccupation et des annulations. Dans une prochaine étape, la même reprogrammation rapide pourrait servir en cours de journée après une urgence ou un dépassement ; cette fonction n'est pas encore développée.
 
 \section{Outils utilisés}
-Python ; HiGHS pour l'optimisation linéaire et en nombres entiers ; OR-Tools CP-SAT comme référence supplémentaire lors des tests précédents sur six salles ; simulation à événements discrets avec SimPy ; données ouvertes allemandes sur les durées périopératoires (Korzhenevich et Zander, Zenodo 2022).
+Python ; HiGHS pour l'optimisation linéaire et en nombres entiers ; OR-Tools CP-SAT comme référence supplémentaire lors des tests précédents sur six salles ; simulation à événements discrets avec SimPy ; données ouvertes allemandes sur les durées périopératoires (Korzhenevich et Zander, Zenodo 2022)~\cite{kz}.
 
 \vfill
 {\color{rulegray}\rule{\textwidth}{0.5pt}}\\[0.18em]
@@ -106,6 +106,7 @@ Python ; HiGHS pour l'optimisation linéaire et en nombres entiers ; OR-Tools CP
 \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
 \bibitem{pm} G.~Piatetsky-Shapiro, C.~J.~Matheus. The interestingness of deviations. \emph{Papers from the AAAI Workshop on Knowledge Discovery in Databases}, WS-94-03, AAAI Press, 1994, 25--36.
 \bibitem{hug} H\^opitaux universitaires de Gen\`eve. \href{https://www.hug.ch/faits-et-chiffres}{Faits et chiffres} ; \href{https://www.hug.ch/actualite/construire-hopital-demain/chirurgie-du-futur-hug-inaugurent-29-salles-operatoires-pointe}{29 nouvelles salles d'opération pour adultes}, 2025.
+\bibitem{kz} G.~Korzhenevich, A.~Zander. Surgical case mixes and distributions of perioperative surgical process durations for German hospitals (Version~1) [Data set]. Zenodo, 2022. \href{https://doi.org/10.5281/zenodo.7147921}{doi:10.5281/zenodo.7147921}. CC-BY-4.0.
 \end{thebibliography}
 }
 
